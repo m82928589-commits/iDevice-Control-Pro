@@ -1,0 +1,27 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'src/**'
+      - 'build.ps1'
+      - '.github/workflows/build-windows.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build single-file EXE
+        shell: pwsh
+        run: ./build.ps1
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: iDevice-Control-Pro-Windows-x64
+          path: publish/iDevice-Control-Pro.exe
+          if-no-files-found: error
